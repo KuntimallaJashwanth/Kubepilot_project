@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: kubepilot-webhook-route
+  namespace: demo-apps
+spec:
+  route:
+    groupBy: ['alertname', 'namespace', 'pod']
+    groupWait: 10s
+    groupInterval: 30s
+    repeatInterval: 15m
+    receiver: 'kubepilot-ai'
+    matchers:
+      - name: source
+        value: kubepilot
+  receivers:
+    - name: 'kubepilot-ai'
+      webhookConfigs:
+        - url: 'http://172.18.0.1:8000/webhook/alertmanager'
+          sendResolved: false

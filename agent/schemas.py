@@ -10,16 +10,20 @@ class RCAReport(BaseModel):
     )
     severity: str = Field(description="critical, high, medium, or low.")
     root_cause: str = Field(
-        description="Concrete technical root cause backed directly by observed logs, exit codes, and K8s events."
+        description="Concrete technical root cause backed directly by observed logs, exit codes, metrics, and K8s events."
     )
     evidence: list[str] = Field(
-        description="Exact log lines, exit codes, resource limits, or K8s event messages proving the root cause."
+        description="Exact log lines, exit codes, resource limits, PromQL values, or K8s event messages proving the root cause."
     )
     remediation_steps: list[str] = Field(
         description="Ordered, production-safe steps an SRE should take to resolve the issue."
     )
     suggested_manifest_patch: str = Field(
-        description="Minimal YAML snippet or strategic-merge patch to fix the Deployment safely via GitOps."
+        description="Minimal YAML snippet showing the key lines to change."
+    )
+    patched_manifest_yaml: str = Field(
+        default="",
+        description="If current_manifest YAML was provided, return the COMPLETE updated valid Kubernetes Deployment YAML with the fix applied (preserve existing labels, selectors, and metadata). Otherwise leave empty.",
     )
     confidence_score: float = Field(
         description="Confidence from 0.0 to 1.0 based on the strength of diagnostic evidence."

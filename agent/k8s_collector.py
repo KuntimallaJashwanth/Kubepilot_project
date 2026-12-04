@@ -4,12 +4,21 @@ from kubernetes.client.exceptions import ApiException
 
 
 def _load_k8s_client() -> client.CoreV1Api:
-    """Use in-cluster ServiceAccount when running inside K8s; fall back to local kubeconfig."""
     try:
         config.load_incluster_config()
     except config.ConfigException:
         config.load_kube_config()
     return client.CoreV1Api()
+
+
+def _resolve_deployment_name(pod: client.V1Pod) -> str:
+    for owner in pod.metadata.owner_references or []:
+        if owner.kind == "ReplicaSet" and "-" in owner.name:
+            return owner.name.rsplit("-", 1)[0]
+    labels = pod.metadata.labels or {}
+    if "app" in labels:
+        return labels["app"]
+    return pod.metadata.name
 
 
 def collect_pod_diagnostics(namespace: str, pod_name: str, tail_lines: int = 50) -> dict[str, Any]:
@@ -54,7 +63,6 @@ def collect_pod_diagnostics(namespace: str, pod_name: str, tail_lines: int = 50)
             }
         )
 
-        # Prefer previous crashed container logs; fall back to current logs
         for use_previous in (True, False):
             try:
                 log_text = v1.read_namespaced_pod_log(
@@ -92,6 +100,7 @@ def collect_pod_diagnostics(namespace: str, pod_name: str, tail_lines: int = 50)
     return {
         "namespace": namespace,
         "pod_name": pod_name,
+        "deployment_name": _resolve_deployment_name(pod),
         "phase": pod.status.phase,
         "owners": owner_refs,
         "containers_spec": containers_info,
