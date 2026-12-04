@@ -22,6 +22,12 @@ spec:
             - python
             - -c
             - "import os, sys; db = os.environ.get('DATABASE_URL'); print('ERROR: DATABASE_URL env var is missing! Cannot connect to Postgres.', file=sys.stderr, flush=True); sys.exit(1)"
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: url
           resources:
             requests:
               memory: "32Mi"
