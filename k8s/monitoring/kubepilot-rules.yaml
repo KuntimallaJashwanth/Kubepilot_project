@@ -1,0 +1,29 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kubepilot-incident-rules
+  namespace: monitoring
+spec:
+  groups:
+    - name: kubepilot.workloads
+      interval: 15s
+      rules:
+        - alert: KubePilotPodOOMKilled
+          expr: kube_pod_container_status_last_terminated_reason{namespace="demo-apps", reason="OOMKilled"} == 1
+          for: 30s
+          labels:
+            severity: critical
+            source: kubepilot
+          annotations:
+            summary: "Container {{ $labels.container }} in pod {{ $labels.pod }} was OOMKilled"
+            description: "Namespace {{ $labels.namespace }} pod {{ $labels.pod }} hit its memory limit."
+
+        - alert: KubePilotPodCrashLooping
+          expr: kube_pod_container_status_waiting_reason{namespace="demo-apps", reason="CrashLoopBackOff"} == 1
+          for: 30s
+          labels:
+            severity: critical
+            source: kubepilot
+          annotations:
+            summary: "Pod {{ $labels.pod }} is in CrashLoopBackOff"
+            description: "Container {{ $labels.container }} in namespace {{ $labels.namespace }} is repeatedly crashing."

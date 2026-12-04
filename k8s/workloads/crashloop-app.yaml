@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-api
+  namespace: demo-apps
+  labels:
+    app: checkout-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: checkout-api
+  template:
+    metadata:
+      labels:
+        app: checkout-api
+    spec:
+      containers:
+        - name: api
+          image: python:3.12-slim
+          command:
+            - python
+            - -c
+            - "import os, sys; db = os.environ.get('DATABASE_URL'); print('ERROR: DATABASE_URL env var is missing! Cannot connect to Postgres.', file=sys.stderr, flush=True); sys.exit(1)"
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "50m"
+            limits:
+              memory: "128Mi"
+              cpu: "100m"
