@@ -2,6 +2,7 @@ import os
 import subprocess
 from pathlib import Path
 from typing import Any
+
 import httpx
 import yaml
 
@@ -30,7 +31,7 @@ def fetch_prometheus_metrics(namespace: str, pod_name: str) -> dict[str, Any]:
                     for r in results
                 ]
         return {"status": "ok", "metrics": metrics}
-    except Exception as exc:
+    except (httpx.HTTPError, ValueError) as exc:
         return {"status": "unavailable", "reason": str(exc)}
 
 
@@ -50,7 +51,7 @@ def fetch_recent_git_commits(path: str = "k8s/workloads", limit: int = 5) -> lis
                     {"sha": parts[0], "author": parts[1], "date": parts[2], "message": parts[3]}
                 )
         return commits
-    except Exception:
+    except (subprocess.SubprocessError, OSError):
         return []
 
 

@@ -3,8 +3,10 @@ import os
 import time
 from collections import deque
 from typing import Any
+
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException
+
 from agent.ai_engine import analyze_incident
 from agent.context_enricher import (
     fetch_prometheus_metrics,

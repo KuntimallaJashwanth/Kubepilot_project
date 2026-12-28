@@ -1,7 +1,9 @@
 import logging
 import os
 from typing import Any
+
 import httpx
+
 from agent.schemas import RCAReport
 
 logger = logging.getLogger("kubepilot.notifier")
@@ -51,7 +53,7 @@ def send_incident_notification(
         try:
             resp = httpx.post(slack_url, json=payload, timeout=5.0)
             outcomes["slack"] = {"sent": resp.is_success, "status_code": resp.status_code}
-        except Exception as exc:
+        except httpx.HTTPError as exc:
             outcomes["slack"] = {"sent": False, "error": str(exc)}
 
     if discord_url:
@@ -75,7 +77,7 @@ def send_incident_notification(
         try:
             resp = httpx.post(discord_url, json=payload, timeout=5.0)
             outcomes["discord"] = {"sent": resp.is_success, "status_code": resp.status_code}
-        except Exception as exc:
+        except httpx.HTTPError as exc:
             outcomes["discord"] = {"sent": False, "error": str(exc)}
 
     if not outcomes:

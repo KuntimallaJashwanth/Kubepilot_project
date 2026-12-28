@@ -3,8 +3,10 @@ import logging
 import os
 import time
 from typing import Any
+
 from google import genai
 from google.genai import errors, types
+
 from agent.schemas import RCAReport
 
 logger = logging.getLogger("kubepilot.ai_engine")
