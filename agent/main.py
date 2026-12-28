@@ -147,7 +147,7 @@ def receive_alertmanager(payload: AlertmanagerWebhook, background_tasks: Backgro
 
         # Key deduplication on namespace + deployment prefix + alertname
         deploy_hint = alert.labels.get("pod", pod_name).rsplit("-", 2)[0]
-        dedup_key = f"{namespace}:{deploy_hint}:{alertname}"
+        dedup_key = f"{namespace}:{deploy_hint}"
         if _is_duplicate(dedup_key):
             skipped.append({"alertname": alertname, "pod": pod_name, "reason": "deduplicated"})
             continue

@@ -16,5 +16,5 @@ spec:
   receivers:
     - name: 'kubepilot-ai'
       webhookConfigs:
-        - url: 'http://172.18.0.1:8000/webhook/alertmanager'
+        - url: 'http://kubepilot-ai.monitoring.svc.cluster.local:8000/webhook/alertmanager'
           sendResolved: false

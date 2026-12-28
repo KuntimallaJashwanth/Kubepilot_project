@@ -1,0 +1,14 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+kubernetes>=31.0.0
+google-genai>=1.0.0
+pydantic>=2.9.0
+httpx>=0.27.0
+PyGithub>=2.4.0
+python-dotenv>=1.0.0
+PyYAML>=6.0.2
+
+# Transitive dependency security floors (Trivy CVE remediation)
+msgpack>=1.2.3
+setuptools>=78.1.1
+urllib3>=2.8.0
